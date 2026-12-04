@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Precificação Artesanal</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a3140;
+      --text: #f3f5f9;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --blue: #60a5fa;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+      border-color: #3d475c;
+    }
+
+    button.primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.10) 0%, var(--surface) 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel h2 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field label strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    .currency-input {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-input span {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .currency-input input[type="number"] {
+      padding-left: 38px;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .slider-header span {
+      color: var(--muted);
+    }
+
+    .slider-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 28px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.2s ease;
+      position: relative;
+    }
+
+    .breakdown-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+    }
+
+    .breakdown-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .breakdown-right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-right .val {
+      font-weight: 700;
+      display: block;
+    }
+
+    .breakdown-right .pct {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.10);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 0.83rem;
+      display: none;
+    }
+
+    .alert.visible {
+      display: block;
+    }
+
+    .formula-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .formula-box code {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--green);
+      color: #06281c;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Calculadora de Precificação</h1>
+        <p>Ajuste custos do produto, materiais gerais, tempo de trabalho e margem de lucro.</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnReset" type="button">Resetar padrão</button>
+        <button id="btnCopy" class="primary" type="button">Copiar resumo</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Preço de Venda</div>
+        <div class="kpi-value" id="kpiPrecoVenda">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiMargemSub">Margem líquida de 30,0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Custo Total</div>
+        <div class="kpi-value" id="kpiCustoTotal">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiCustoSub">Materiais + mão de obra</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lucro Líquido</div>
+        <div class="kpi-value" id="kpiLucro">R$ 0,00</div>
+        <div class="kpi-sub">Reserva / lucro do negócio</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Seu Ganho Total</div>
+        <div class="kpi-value" id="kpiGanhoTotal">R$ 0,00</div>
+        <div class="kpi-sub">Mão de obra + lucro líquido</div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Controles -->
+      <section class="panel">
+        <h2>Custos Diretos</h2>
+        <div class="input-grid">
+          <div class="field">
+            <label for="inputProduto"><strong>Valor do produto</strong></label>
+            <div class="currency-input">
+              <span>R$</span>
+              <input id="inputProduto" type="number" min="0" step="0.01" value="39.97" />
+            </div>
+            <span class="hint">Ex: camisa lisa, ecobag, caneca</span>
+          </div>
+
+          <div class="field">
+            <label for="inputMateriais"><strong>Materiais gerais</strong></label>
+            <div class="currency-input">
+              <span>R$</span>
+              <input id="inputMateriais" type="number" min="0" step="0.01" value="7.00" />
+            </div>
+            <span class="hint">Tinta, pincel, lápis, folhas, embalagem</span>
+          </div>
+
+          <div class="field">
+            <label for="inputFrete"><strong>Frete</strong></label>
+            <div class="currency-input">
+              <span>R$</span>
+              <input id="inputFrete" type="number" min="0" step="0.01" value="18.50" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inputJuros"><strong>Juros do cartão</strong></label>
+            <div class="currency-input">
+              <span>R$</span>
+              <input id="inputJuros" type="number" min="0" step="0.01" value="5.94" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <h2>Trabalho &amp; Margem</h2>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Tempo total de produção</span>
+            <span class="slider-badge" id="labelTempo">90 min (1h 30min)</span>
+          </div>
+          <input id="sliderTempo" type="range" min="15" max="480" step="5" value="90" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Valor da sua hora</span>
+            <span class="slider-badge" id="labelValorHora">R$ 35,00/h</span>
+          </div>
+          <input id="sliderValorHora" type="range" min="10" max="150" step="5" value="35" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Margem de lucro desejada</span>
+            <span class="slider-badge" id="labelMargem">30%</span>
+          </div>
+          <input id="sliderMargem" type="range" min="5" max="60" step="1" value="30" />
+        </div>
+      </section>
+
+      <!-- Composição -->
+      <section class="panel">
+        <h2>Composição do Preço Final</h2>
+
+        <div class="stacked-bar" id="stackedBar" aria-label="Composição visual do preço">
+          <div class="bar-seg" id="segProduto" style="background: var(--blue);"></div>
+          <div class="bar-seg" id="segFreteJuros" style="background: var(--rose);"></div>
+          <div class="bar-seg" id="segMateriais" style="background: var(--amber);"></div>
+          <div class="bar-seg" id="segMaoObra" style="background: var(--violet);"></div>
+          <div class="bar-seg" id="segLucro" style="background: var(--green);"></div>
+        </div>
+
+        <ul class="breakdown-list">
+          <li class="breakdown-item">
+            <div class="breakdown-left">
+              <span class="dot" style="background: var(--blue);"></span>
+              <span>Valor do produto</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="val" id="valProduto">R$ 0,00</span>
+              <span class="pct" id="pctProduto">0,0%</span>
+            </div>
+          </li>
+
+          <li class="breakdown-item">
+            <div class="breakdown-left">
+              <span class="dot" style="background: var(--rose);"></span>
+              <span>Frete + Juros</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="val" id="valFreteJuros">R$ 0,00</span>
+              <span class="pct" id="pctFreteJuros">0,0%</span>
+            </div>
+          </li>
+
+          <li class="breakdown-item">
+            <div class="breakdown-left">
+              <span class="dot" style="background: var(--amber);"></span>
+              <span>Materiais gerais</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="val" id="valMateriais">R$ 0,00</span>
+              <span class="pct" id="pctMateriais">0,0%</span>
+            </div>
+          </li>
+
+          <li class="breakdown-item">
+            <div class="breakdown-left">
+              <span class="dot" style="background: var(--violet);"></span>
+              <span id="descMaoObra">Mão de obra (1,5h)</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="val" id="valMaoObra">R$ 0,00</span>
+              <span class="pct" id="pctMaoObra">0,0%</span>
+            </div>
+          </li>
+
+          <li class="breakdown-item">
+            <div class="breakdown-left">
+              <span class="dot" style="background: var(--green);"></span>
+              <span>Lucro líquido</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="val" id="valLucro">R$ 0,00</span>
+              <span class="pct" id="pctLucro">0,0%</span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="alert" id="alertaFrete"></div>
+
+        <div class="formula-box">
+          Fórmula aplicada: <code>Preço = Custo Total ÷ (1 − Margem%)</code>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Resumo copiado!</div>
+
+  <script>
+    const DEFAULTS = {
+      produto: 39.97,
+      materiais: 7.00,
+      frete: 18.50,
+      juros: 5.94,
+      tempoMin: 90,
+      valorHora: 35,
+      margemPct: 30
+    };
+
+    const el = {
+      inputProduto: document.getElementById("inputProduto"),
+      inputMateriais: document.getElementById("inputMateriais"),
+      inputFrete: document.getElementById("inputFrete"),
+      inputJuros: document.getElementById("inputJuros"),
+      sliderTempo: document.getElementById("sliderTempo"),
+      sliderValorHora: document.getElementById("sliderValorHora"),
+      sliderMargem: document.getElementById("sliderMargem"),
+
+      labelTempo: document.getElementById("labelTempo"),
+      labelValorHora: document.getElementById("labelValorHora"),
+      labelMargem: document.getElementById("labelMargem"),
+
+      kpiPrecoVenda: document.getElementById("kpiPrecoVenda"),
+      kpiMargemSub: document.getElementById("kpiMargemSub"),
+      kpiCustoTotal: document.getElementById("kpiCustoTotal"),
+      kpiCustoSub: document.getElementById("kpiCustoSub"),
+      kpiLucro: document.getElementById("kpiLucro"),
+      kpiGanhoTotal: document.getElementById("kpiGanhoTotal"),
+
+      segProduto: document.getElementById("segProduto"),
+      segFreteJuros: document.getElementById("segFreteJuros"),
+      segMateriais: document.getElementById("segMateriais"),
+      segMaoObra: document.getElementById("segMaoObra"),
+      segLucro: document.getElementById("segLucro"),
+
+      valProduto: document.getElementById("valProduto"),
+      pctProduto: document.getElementById("pctProduto"),
+      valFreteJuros: document.getElementById("valFreteJuros"),
+      pctFreteJuros: document.getElementById("pctFreteJuros"),
+      valMateriais: document.getElementById("valMateriais"),
+      pctMateriais: document.getElementById("pctMateriais"),
+      descMaoObra: document.getElementById("descMaoObra"),
+      valMaoObra: document.getElementById("valMaoObra"),
+      pctMaoObra: document.getElementById("pctMaoObra"),
+      valLucro: document.getElementById("valLucro"),
+      pctLucro: document.getElementById("pctLucro"),
+
+      alertaFrete: document.getElementById("alertaFrete"),
+      btnReset: document.getElementById("btnReset"),
+      btnCopy: document.getElementById("btnCopy"),
+      toast: document.getElementById("toast")
+    };
+
+    const brl = (v) =>
+      v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    const pct = (v) =>
+      v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+
+    function formatTempo(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${min} min (${h}h)`;
+      return `${min} min (${h}h ${m}min)`;
+    }
+
+    function readNum(input) {
+      const n = parseFloat(input.value);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    let lastState = {};
+
+    function update() {
+      const produto = readNum(el.inputProduto);
+      const materiais = readNum(el.inputMateriais);
+      const frete = readNum(el.inputFrete);
+      const juros = readNum(el.inputJuros);
+      const tempoMin = parseInt(el.sliderTempo.value, 10);
+      const valorHora = parseFloat(el.sliderValorHora.value);
+      const margemPct = parseFloat(el.sliderMargem.value);
+
+      const horas = tempoMin / 60;
+      const freteJuros = frete + juros;
+      const custoDireto = produto + freteJuros + materiais;
+      const maoObra = horas * valorHora;
+      const custoTotal = custoDireto + maoObra;
+      const precoVenda = custoTotal / (1 - margemPct / 100);
+      const lucro = precoVenda - custoTotal;
+      const ganhoTotal = maoObra + lucro;
+
+      lastState = {
+        produto, materiais, frete, juros, freteJuros, custoDireto,
+        tempoMin, horas, valorHora, maoObra, custoTotal, margemPct,
+        precoVenda, lucro, ganhoTotal
+      };
+
+      // Labels dos sliders
+      el.labelTempo.textContent = formatTempo(tempoMin);
+      el.labelValorHora.textContent = `${brl(valorHora)}/h`;
+      el.labelMargem.textContent = `${margemPct}%`;
+
+      // KPIs
+      el.kpiPrecoVenda.textContent = brl(precoVenda);
+      el.kpiMargemSub.textContent = `Margem líquida de ${pct(margemPct)}`;
+      el.kpiCustoTotal.textContent = brl(custoTotal);
+      el.kpiCustoSub.textContent = `Diretos: ${brl(custoDireto)} • Hora: ${brl(maoObra)}`;
+      el.kpiLucro.textContent = brl(lucro);
+      el.kpiGanhoTotal.textContent = brl(ganhoTotal);
+
+      // Percentuais sobre o preço de venda
+      const share = (v) => (precoVenda > 0 ? (v / precoVenda) * 100 : 0);
+      const pProduto = share(produto);
+      const pFreteJuros = share(freteJuros);
+      const pMateriais = share(materiais);
+      const pMaoObra = share(maoObra);
+      const pLucro = share(lucro);
+
+      el.segProduto.style.width = `${pProduto}%`;
+      el.segFreteJuros.style.width = `${pFreteJuros}%`;
+      el.segMateriais.style.width = `${pMateriais}%`;
+      el.segMaoObra.style.width = `${pMaoObra}%`;
+      el.segLucro.style.width = `${pLucro}%`;
+
+      el.valProduto.textContent = brl(produto);
+      el.pctProduto.textContent = pct(pProduto);
+
+      el.valFreteJuros.textContent = brl(freteJuros);
+      el.pctFreteJuros.textContent = pct(pFreteJuros);
+
+      el.valMateriais.textContent = brl(materiais);
+      el.pctMateriais.textContent = pct(pMateriais);
+
+      const horasTxt = horas.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      el.descMaoObra.textContent = `Mão de obra (${horasTxt}h × ${brl(valorHora)})`;
+      el.valMaoObra.textContent = brl(maoObra);
+      el.pctMaoObra.textContent = pct(pMaoObra);
+
+      el.valLucro.textContent = brl(lucro);
+      el.pctLucro.textContent = pct(pLucro);
+
+      // Alerta de frete + juros
+      const pctExtrasDireto = custoDireto > 0 ? (freteJuros / custoDireto) * 100 : 0;
+      if (freteJuros > 0 && pctExtrasDireto >= 20) {
+        el.alertaFrete.textContent =
+          `Atenção: Frete + juros (${brl(freteJuros)}) representam ${pct(pctExtrasDireto)} dos seus custos diretos. Comprar em lote ou à vista aumenta sua margem.`;
+        el.alertaFrete.classList.add("visible");
+      } else {
+        el.alertaFrete.classList.remove("visible");
+      }
+    }
+
+    function resetDefaults() {
+      el.inputProduto.value = DEFAULTS.produto.toFixed(2);
+      el.inputMateriais.value = DEFAULTS.materiais.toFixed(2);
+      el.inputFrete.value = DEFAULTS.frete.toFixed(2);
+      el.inputJuros.value = DEFAULTS.juros.toFixed(2);
+      el.sliderTempo.value = DEFAULTS.tempoMin;
+      el.sliderValorHora.value = DEFAULTS.valorHora;
+      el.sliderMargem.value = DEFAULTS.margemPct;
+      update();
+    }
+
+    function copySummary() {
+      const s = lastState;
+      const texto = [
+        `Resumo de Precificação`,
+        `- Valor do produto: ${brl(s.produto)}`,
+        `- Frete + Juros: ${brl(s.freteJuros)}`,
+        `- Materiais gerais: ${brl(s.materiais)}`,
+        `- Mão de obra (${formatTempo(s.tempoMin)} a ${brl(s.valorHora)}/h): ${brl(s.maoObra)}`,
+        `- Custo total: ${brl(s.custoTotal)}`,
+        `- Margem líquida: ${s.margemPct}% (${brl(s.lucro)})`,
+        `=> Preço de venda: ${brl(s.precoVenda)}`,
+        `=> Seu ganho total (mão de obra + lucro): ${brl(s.ganhoTotal)}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(texto).then(() => {
+        el.toast.classList.add("show");
+        setTimeout(() => el.toast.classList.remove("show"), 2000);
+      });
+    }
+
+    [
+      el.inputProduto,
+      el.inputMateriais,
+      el.inputFrete,
+      el.inputJuros,
+      el.sliderTempo,
+      el.sliderValorHora,
+      el.sliderMargem
+    ].forEach((node) => node.addEventListener("input", update));
+
+    el.btnReset.addEventListener("click", resetDefaults);
+    el.btnCopy.addEventListener("click", copySummary);
+
+    update();
+  </script>
+</body>
+</html>
